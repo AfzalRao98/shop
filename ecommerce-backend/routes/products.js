@@ -5,6 +5,7 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
   const search = req.query.search;
+  const category = req.query.category;
 
   let products;
   if (search) {
@@ -23,6 +24,11 @@ router.get('/', async (req, res) => {
 
   } else {
     products = await Product.findAll();
+  }
+
+  if (category) {
+    const lowerCategory = category.toLowerCase();
+    products = products.filter(product => product.keywords.some(keyword => keyword.toLowerCase() === lowerCategory));
   }
 
   res.json(products);

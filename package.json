@@ -1,0 +1,9 @@
+{
+  "name": "shopeasy-foundation",
+  "private": true,
+  "scripts": {
+    "test": "npm --prefix ecommerce-project test && npm --prefix ecommerce-backend test",
+    "build": "npm --prefix ecommerce-project run build",
+    "start": "npm --prefix ecommerce-backend start"
+  }
+}

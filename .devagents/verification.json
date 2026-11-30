@@ -1,0 +1,5 @@
+{
+  "runtime": "node",
+  "cwd": ".",
+  "start_style": "environment"
+}

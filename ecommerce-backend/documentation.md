@@ -25,6 +25,7 @@ Returns a list of products.
 
 **Query Parameters:**
 - `search=...` (optional): Search term to find products by name or keywords
+- `category=...` (optional): Exact, case-insensitive keyword/category filter. Can be combined with `search`.
 
 **Response:**
 ```js
@@ -142,6 +143,15 @@ Returns all orders, sorted by most recent first.
 
 **Query Parameters:**
 - `expand=products` (optional): include full product details
+- `from=...` and `to=...` (optional): inclusive Unix-millisecond `orderTimeMs` bounds.
+
+## Shared foundation conventions
+
+The frontend is a Vite React application in `ecommerce-project`; during local development it calls `/api/*` through the Vite proxy or the backend host. The backend in `ecommerce-backend` owns persistence and serves the built frontend from its `dist` directory in a production-style run. From the repository root, `npm test` runs both suites, `npm run build` builds the frontend, and `npm start` starts the backend.
+
+Feature builders should preserve additive JSON responses and use cents for monetary values. Resource identifiers are UUID strings. Collection endpoints return arrays; invalid resource IDs return 404 and invalid request values return 400 with `{ "error": "..." }`. Optional related data is requested with an `expand` query parameter and does not change the base shape.
+
+Wishlist endpoints should use `/api/wishlist-items` with `GET`, `POST`, and `DELETE /:productId`; the item shape is `{ productId }` and duplicate adds should be idempotent. Reviews should use `/api/products/:productId/reviews`, with `GET` returning `{ id, productId, rating, title, body, createdAt }` records and `POST` validating `rating` as an integer from 1 to 5. Product filters belong on `GET /api/products` and are additive query parameters (`search`, `category`, and future explicit ranges); order filters belong on `GET /api/orders` and use inclusive millisecond `from`/`to` bounds. Theme persistence is client-owned: store `light` or `dark` under `shopeasy.theme` in `localStorage`, apply it to `document.documentElement`, and default to `light` when absent or invalid.
 
 **Response:**
 ```js

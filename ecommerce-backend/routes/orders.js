@@ -1,4 +1,5 @@
 import express from 'express';
+import { Op } from 'sequelize';
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { DeliveryOption } from '../models/DeliveryOption.js';
@@ -8,7 +9,15 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
   const expand = req.query.expand;
-  let orders = await Order.unscoped().findAll({ order: [['orderTimeMs', 'DESC']] }); // Sort by most recent
+  const from = req.query.from ? Number(req.query.from) : undefined;
+  const to = req.query.to ? Number(req.query.to) : undefined;
+  const where = {};
+  if (Number.isFinite(from) || Number.isFinite(to)) {
+    where.orderTimeMs = {};
+    if (Number.isFinite(from)) where.orderTimeMs[Op.gte] = from;
+    if (Number.isFinite(to)) where.orderTimeMs[Op.lte] = to;
+  }
+  let orders = await Order.unscoped().findAll({ where, order: [['orderTimeMs', 'DESC']] }); // Sort by most recent
 
   if (expand === 'products') {
     orders = await Promise.all(orders.map(async (order) => {
