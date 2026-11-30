@@ -1,14 +1,27 @@
 import express from 'express';
+import { Op } from 'sequelize';
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { DeliveryOption } from '../models/DeliveryOption.js';
 import { CartItem } from '../models/CartItem.js';
+import { parseOrderTimeBounds } from '../utils/orderTimeBounds.js';
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
   const expand = req.query.expand;
-  let orders = await Order.unscoped().findAll({ order: [['orderTimeMs', 'DESC']] }); // Sort by most recent
+  const parsedBounds = parseOrderTimeBounds(req.query);
+  if (parsedBounds.error) {
+    return res.status(400).json({ error: parsedBounds.error });
+  }
+  const { from, to } = parsedBounds.bounds;
+  const where = {};
+  if (Number.isFinite(from) || Number.isFinite(to)) {
+    where.orderTimeMs = {};
+    if (Number.isFinite(from)) where.orderTimeMs[Op.gte] = from;
+    if (Number.isFinite(to)) where.orderTimeMs[Op.lte] = to;
+  }
+  let orders = await Order.unscoped().findAll({ where, order: [['orderTimeMs', 'DESC']] }); // Sort by most recent
 
   if (expand === 'products') {
     orders = await Promise.all(orders.map(async (order) => {
