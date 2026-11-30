@@ -4,13 +4,17 @@ import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { DeliveryOption } from '../models/DeliveryOption.js';
 import { CartItem } from '../models/CartItem.js';
+import { parseOrderTimeBounds } from '../utils/orderTimeBounds.js';
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
   const expand = req.query.expand;
-  const from = req.query.from ? Number(req.query.from) : undefined;
-  const to = req.query.to ? Number(req.query.to) : undefined;
+  const parsedBounds = parseOrderTimeBounds(req.query);
+  if (parsedBounds.error) {
+    return res.status(400).json({ error: parsedBounds.error });
+  }
+  const { from, to } = parsedBounds.bounds;
   const where = {};
   if (Number.isFinite(from) || Number.isFinite(to)) {
     where.orderTimeMs = {};
